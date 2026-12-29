@@ -20,12 +20,12 @@ import pytest
 from pytest_rally.elasticsearch import DEFAULT_CAR, TestCluster
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def distribution_version(request):
     return request.config.option.distribution_version
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def revision(request):
     # revision has the peculiarity of being None by default, to facilitate the validation of
     # mutually exclusive options in pytest_addoption. However, we want to set that to "current"
@@ -35,7 +35,7 @@ def revision(request):
     )
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def source_build_release(request):
     return request.config.option.source_build_release
 
@@ -49,6 +49,8 @@ def rally(request):
     r.delete_config_file()
 
 
+# Keep es_cluster module-scoped so modules can differentiate Rally cars and
+# resolve es_cluster_car via closest marker search.
 @pytest.fixture(scope="module", autouse=False)
 def es_cluster(request, distribution_version, revision, source_build_release):
     dist = distribution_version
